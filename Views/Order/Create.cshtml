@@ -1,0 +1,89 @@
+﻿@model ABCRetailers.Models.Order
+
+<h1>Create Order</h1>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="form-group">
+        <label>Customer</label>
+        <select asp-for="CustomerId" class="form-control" asp-items="@(new SelectList(ViewBag.Customers, "RowKey", "Username"))" id="customerSelect">
+            <option value="">-- Select Customer --</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Username</label>
+        <input type="hidden" asp-for="Username" id="username" />
+
+    </div>
+
+
+    <div class="form-group">
+        <label>Product</label>
+        <select asp-for="ProductId" class="form-control" id="productSelect">
+            <option value="">-- Select Product --</option>
+            @foreach (var p in ViewBag.Products)
+            {
+                <option value="@p.RowKey" data-price="@p.Price">@p.ProductName</option>
+            }
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Quantity</label>
+        <input asp-for="Quantity" class="form-control" value="1" />
+    </div>
+
+    <div class="form-group">
+        <label>Unit Price</label>
+        <input asp-for="UnitPrice" class="form-control" id="unitPrice" readonly />
+    </div>
+
+    <div class="form-group">
+        <label>Total Price</label>
+        <input asp-for="TotalPrice" class="form-control" id="totalPrice" readonly />
+    </div>
+
+    <div class="form-group">
+        <label>Status</label>
+        <select asp-for="Status" class="form-control">
+            <option value="Submitted">Submitted</option>
+            <option value="Processing">Processing</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</form>
+
+@section Scripts {
+    <script>
+        function updatePrice() {
+            const productSelect = document.getElementById('productSelect');
+            const selectedOption = productSelect.selectedOptions[0];
+            const price = selectedOption ? parseFloat(selectedOption.dataset.price) : 0;
+            const quantity = parseInt(document.getElementById('Quantity').value) || 1;
+            document.getElementById('unitPrice').value = price.toFixed(2);
+            document.getElementById('totalPrice').value = (price * quantity).toFixed(2);
+        }
+
+        document.getElementById('productSelect').addEventListener('change', updatePrice);
+        document.getElementById('Quantity').addEventListener('input', updatePrice);
+    </script>
+    <script>
+        const customerSelect = document.getElementById('customerSelect');
+        const usernameInput = document.getElementById('username');
+
+        function updateUsername() {
+            const selected = customerSelect.selectedOptions[0];
+            usernameInput.value = selected ? selected.text : '';
+        }
+
+        customerSelect.addEventListener('change', updateUsername);
+        updateUsername(); // initial load
+    </script>
+
+}
